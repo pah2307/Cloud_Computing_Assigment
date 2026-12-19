@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lịch sử GPS</title>
+<style>
+:root{font:16px/1.5 system-ui,sans-serif;color:#172d2a;background:#f3f7f5}
+*{box-sizing:border-box}
+body{margin:0}
+main{max-width:1140px;margin:auto;padding:clamp(16px,4vw,48px)}
+h1{margin:12px 0 24px;font-size:clamp(28px,4vw,40px);line-height:1.15}
+a{color:#006d59;text-underline-offset:.2em}
+section{background:#fff;border:1px solid #d5e2dd;border-radius:14px;overflow:hidden}
+.controls,nav{display:flex;flex-wrap:wrap;align-items:end;gap:12px;padding:16px}
+label{display:grid;gap:4px;font-weight:600}
+input,button{font:inherit;border:1px solid #aabdb5;border-radius:7px;min-height:40px;padding:7px 12px}
+input{width:130px}
+button{background:#006d59;color:#fff;cursor:pointer}
+button.secondary{color:#155d4d;background:#fff}
+button:disabled{opacity:.45;cursor:default}
+p{margin:0;padding:0 16px 12px;color:#455b55}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;text-align:left;white-space:nowrap;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{padding:10px 14px;border-bottom:1px solid #e4ece8}
+th{background:#edf5f1;color:#29463e}
+td:last-child,th:last-child{text-align:right}
+nav{align-items:center;justify-content:flex-end}
+#status{margin-right:auto;color:#455b55;font-size:.9rem}
+</style>
+</head>
+<body>
+<main>
+  <a href="/" id="back">← Dashboard mô phỏng</a>
+  <h1>Lịch sử GPS</h1>
+  <section aria-label="Các mẫu GPS đã lưu">
+    <form class="controls" id="filters">
+      <label>Mã xe <input id="vehicle" type="number" min="1" max="5000000" step="1" value="1" required></label>
+      <button type="submit">Xem dữ liệu mới nhất</button>
+    </form>
+    <p id="fleet" hidden></p>
+    <p id="speed-source">Tốc độ là ước tính giữa hai mẫu GPS liên tiếp.</p>
+    <div class="scroll">
+      <table>
+        <thead><tr>
+          <th scope="col">Mẫu</th><th scope="col">Giờ GPS (VN)</th>
+          <th scope="col">Giờ nhận (VN)</th><th scope="col">GPS thô (vĩ độ, kinh độ)</th>
+          <th scope="col">Kalman (vĩ độ, kinh độ)</th><th scope="col">Tốc độ ước tính (km/h)</th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <nav aria-label="Phân trang">
+      <span id="status" role="status">Đang tải dữ liệu…</span>
+      <button class="secondary" id="newer" disabled>Mẫu mới hơn</button>
+      <button class="secondary" id="older" disabled>Mẫu cũ hơn</button>
+    </nav>
+  </section>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+const clock = new Intl.DateTimeFormat('vi-VN', {
+  timeZone:'Asia/Ho_Chi_Minh', dateStyle:'short', timeStyle:'medium',
+});
+const number = new Intl.NumberFormat('vi-VN', {maximumFractionDigits:2});
+const timeLabel = value => value == null ? '—' : clock.format(value);
+const coordinates = pair => pair?.map(value => value.toFixed(6)).join(', ') ?? '—';
+const vehicle = byId('vehicle');
+const older = byId('older');
+const newer = byId('newer');
+let cursors = [null];
+let next = null;
+let loading = false;
+
+async function show(pages) {
+  if (loading) return;
+  loading = true;
+  vehicle.disabled = true;
+  newer.disabled = older.disabled = true;
+  byId('status').textContent = 'Đang tải dữ liệu…';
+  try {
+    const query = new URLSearchParams({vehicle:vehicle.value});
+    const cursor = pages.at(-1);
+    if (cursor !== null) query.set('before', cursor);
+    const response = await fetch(`/api/history?${query}`);
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error ?? 'Không đọc được dữ liệu.');
+    const fleet = byId('fleet');
+    const directions = {outbound:'Chiều đi', inbound:'Chiều về'};
+    fleet.hidden = !data.fleet;
+    fleet.textContent = data.fleet ? [
+      data.fleet[0], `Tuyến ${data.route?.[0] ?? String(data.fleet[1]).padStart(2, '0')}`,
+      data.route?.[1], directions[data.fleet[2]],
+    ].filter(Boolean).join(' · ') : '';
+    byId('back').hidden = data.archive;
+    const source = data.speed_source === 'kalman' ? 'tọa độ sau lọc Kalman' : 'tọa độ GPS thô';
+    byId('speed-source').textContent = `Tốc độ ước tính từ ${source} và thời gian giữa hai mẫu GPS hợp lệ liên tiếp.`;
+    byId('rows').replaceChildren(...data.rows.map(row => {
+      const tr = document.createElement('tr');
+      for (const cell of [
+        row.seq, timeLabel(row.captured_ms), timeLabel(row.received_ms),
+        row.gps ? coordinates(row.gps) : data.path_available === false ? 'Chưa có lộ trình' : 'Mất GPS',
+        coordinates(row.kalman),
+        row.speed_kmh == null ? '—' : number.format(row.speed_kmh),
+      ]) {
+        tr.insertCell().textContent = cell;
+      }
+      return tr;
+    }));
+    cursors = pages;
+    next = data.next_before;
+    byId('status').textContent = data.rows.length
+      ? `Xe ${data.vehicle} · Trang ${pages.length} · ${data.rows.length} mẫu`
+      : `Chưa có mẫu GPS cho xe ${data.vehicle}.`;
+    newer.disabled = pages.length === 1;
+    older.disabled = next === null;
+  } catch (error) {
+    byId('rows').replaceChildren();
+    byId('fleet').hidden = true;
+    byId('status').textContent = error.message;
+  } finally {
+    vehicle.disabled = false;
+    loading = false;
+  }
+}
+
+byId('filters').addEventListener('submit', event => {
+  event.preventDefault();
+  show([null]);
+});
+vehicle.addEventListener('input', () => { newer.disabled = older.disabled = true; });
+older.addEventListener('click', () => show([...cursors, next]));
+newer.addEventListener('click', () => show(cursors.slice(0, -1)));
+show([null]);
+</script>
+</body>
+</html>

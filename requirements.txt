@@ -1,0 +1,5 @@
+boto3>=1.36,<2
+python-dotenv>=1.0,<2
+
+numpy>=1.26,<3
+matplotlib>=3.8,<4

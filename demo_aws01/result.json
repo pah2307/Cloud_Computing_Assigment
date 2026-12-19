@@ -1,0 +1,48 @@
+{
+  "state": "done",
+  "samples": 14013,
+  "batches": 15,
+  "duplicates": 0,
+  "bytes": 569271,
+  "active": 0,
+  "peak_active": 5,
+  "error_count": 0,
+  "elapsed_s": 20.30669449999914,
+  "rate": 690.0679970342093,
+  "expected": 14013,
+  "verified": 14013,
+  "vehicles": 4671,
+  "rounds": 3,
+  "workers": 12,
+  "p95_ms": 174.2962999996962,
+  "live": true,
+  "step_seconds": 10.0,
+  "motion": "constant",
+  "scenario": "hanoi_hcm_all",
+  "scenario_label": "TP.HCM và Hà Nội (snapshot 11/12/2026)",
+  "interval_s": 10,
+  "simulated_minutes": 0.5,
+  "operating_hours": 16,
+  "daily_samples": 26904960,
+  "cities": [
+    {
+      "city": "TP.HCM",
+      "vehicles": 2432,
+      "routes": 180,
+      "expected": 7296,
+      "verified": 7296,
+      "verified_vehicles": 2432,
+      "verified_routes": 180
+    },
+    {
+      "city": "Hà Nội",
+      "vehicles": 2239,
+      "routes": 165,
+      "expected": 6717,
+      "verified": 6717,
+      "verified_vehicles": 2239,
+      "verified_routes": 165
+    }
+  ],
+  "db_bytes": 15351808
+}

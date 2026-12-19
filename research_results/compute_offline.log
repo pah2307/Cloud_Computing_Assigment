@@ -1,0 +1,6 @@
+[22:02:53 17/12/26] CPU/compute 10,000 mẫu, 2.674s, process=2; pending đã commit
+[22:02:53 17/12/26] COMPUTE OK: 10,000 rows | duplicates 0 | processed/ekf/live/2026-12-17/fd249636a20e412d89c41fa3f64f2714/gps_000000000001_000000010000.jsonl.gz
+[22:02:55 17/12/26] CPU/compute 4,013 mẫu, 0.796s, process=2; pending đã commit
+[22:02:55 17/12/26] COMPUTE OK: 4,013 rows | duplicates 0 | processed/ekf/live/2026-12-17/fd249636a20e412d89c41fa3f64f2714/gps_000000010001_000000014013.jsonl.gz
+[22:02:55 17/12/26] Compute checkpoint (14013, 14013, 0)
+[22:02:55 17/12/26] Compute checkpoint (14013, 14013, 0)

@@ -1,0 +1,202 @@
+{
+  "source": "Snapshot BTL/eBMS 11/12/2026, không phải live MultiGo",
+  "stops": 14072,
+  "variants": 330,
+  "pairs": 13706,
+  "duplicate_coordinate_excluded": 1,
+  "missing_or_gap": 0,
+  "outlier_gt20km": 32,
+  "median_m": 374.6463845966683,
+  "mean_m": 484.69703129220306,
+  "p10_m": 192.22970203525122,
+  "p90_m": 781.2124394415771,
+  "thresholds": [
+    {
+      "m": 50,
+      "count": 77,
+      "share": 0.0056179775280898875
+    },
+    {
+      "m": 100,
+      "count": 296,
+      "share": 0.021596381146942945
+    },
+    {
+      "m": 150,
+      "count": 721,
+      "share": 0.052604698672114404
+    },
+    {
+      "m": 200,
+      "count": 1519,
+      "share": 0.1108273748723187
+    },
+    {
+      "m": 300,
+      "count": 4386,
+      "share": 0.32000583685976947
+    },
+    {
+      "m": 500,
+      "count": 9726,
+      "share": 0.7096162264701591
+    },
+    {
+      "m": 1000,
+      "count": 12932,
+      "share": 0.9435283817306289
+    }
+  ],
+  "scenarios": [
+    {
+      "speed_kmh": 20,
+      "interval_s": 1,
+      "distance_m": 5.555555555555555,
+      "samples_per_hour": 3600.0,
+      "geofence_window_s": 10.8,
+      "ideal_crossing_detection": 1,
+      "ideal_5s_dwell_detection": 1,
+      "expected_delay_s": 0.5
+    },
+    {
+      "speed_kmh": 20,
+      "interval_s": 2,
+      "distance_m": 11.11111111111111,
+      "samples_per_hour": 1800.0,
+      "geofence_window_s": 10.8,
+      "ideal_crossing_detection": 1,
+      "ideal_5s_dwell_detection": 1,
+      "expected_delay_s": 1.0
+    },
+    {
+      "speed_kmh": 20,
+      "interval_s": 5,
+      "distance_m": 27.77777777777778,
+      "samples_per_hour": 720.0,
+      "geofence_window_s": 10.8,
+      "ideal_crossing_detection": 1,
+      "ideal_5s_dwell_detection": 1,
+      "expected_delay_s": 2.5
+    },
+    {
+      "speed_kmh": 20,
+      "interval_s": 10,
+      "distance_m": 55.55555555555556,
+      "samples_per_hour": 360.0,
+      "geofence_window_s": 10.8,
+      "ideal_crossing_detection": 1,
+      "ideal_5s_dwell_detection": 0.5,
+      "expected_delay_s": 5.0
+    },
+    {
+      "speed_kmh": 20,
+      "interval_s": 30,
+      "distance_m": 166.66666666666666,
+      "samples_per_hour": 120.0,
+      "geofence_window_s": 10.8,
+      "ideal_crossing_detection": 0.36000000000000004,
+      "ideal_5s_dwell_detection": 0.16666666666666666,
+      "expected_delay_s": 15.0
+    },
+    {
+      "speed_kmh": 30,
+      "interval_s": 1,
+      "distance_m": 8.333333333333334,
+      "samples_per_hour": 3600.0,
+      "geofence_window_s": 7.199999999999999,
+      "ideal_crossing_detection": 1,
+      "ideal_5s_dwell_detection": 1,
+      "expected_delay_s": 0.5
+    },
+    {
+      "speed_kmh": 30,
+      "interval_s": 2,
+      "distance_m": 16.666666666666668,
+      "samples_per_hour": 1800.0,
+      "geofence_window_s": 7.199999999999999,
+      "ideal_crossing_detection": 1,
+      "ideal_5s_dwell_detection": 1,
+      "expected_delay_s": 1.0
+    },
+    {
+      "speed_kmh": 30,
+      "interval_s": 5,
+      "distance_m": 41.66666666666667,
+      "samples_per_hour": 720.0,
+      "geofence_window_s": 7.199999999999999,
+      "ideal_crossing_detection": 1,
+      "ideal_5s_dwell_detection": 1,
+      "expected_delay_s": 2.5
+    },
+    {
+      "speed_kmh": 30,
+      "interval_s": 10,
+      "distance_m": 83.33333333333334,
+      "samples_per_hour": 360.0,
+      "geofence_window_s": 7.199999999999999,
+      "ideal_crossing_detection": 0.72,
+      "ideal_5s_dwell_detection": 0.5,
+      "expected_delay_s": 5.0
+    },
+    {
+      "speed_kmh": 30,
+      "interval_s": 30,
+      "distance_m": 250.00000000000003,
+      "samples_per_hour": 120.0,
+      "geofence_window_s": 7.199999999999999,
+      "ideal_crossing_detection": 0.23999999999999996,
+      "ideal_5s_dwell_detection": 0.16666666666666666,
+      "expected_delay_s": 15.0
+    },
+    {
+      "speed_kmh": 40,
+      "interval_s": 1,
+      "distance_m": 11.11111111111111,
+      "samples_per_hour": 3600.0,
+      "geofence_window_s": 5.4,
+      "ideal_crossing_detection": 1,
+      "ideal_5s_dwell_detection": 1,
+      "expected_delay_s": 0.5
+    },
+    {
+      "speed_kmh": 40,
+      "interval_s": 2,
+      "distance_m": 22.22222222222222,
+      "samples_per_hour": 1800.0,
+      "geofence_window_s": 5.4,
+      "ideal_crossing_detection": 1,
+      "ideal_5s_dwell_detection": 1,
+      "expected_delay_s": 1.0
+    },
+    {
+      "speed_kmh": 40,
+      "interval_s": 5,
+      "distance_m": 55.55555555555556,
+      "samples_per_hour": 720.0,
+      "geofence_window_s": 5.4,
+      "ideal_crossing_detection": 1,
+      "ideal_5s_dwell_detection": 1,
+      "expected_delay_s": 2.5
+    },
+    {
+      "speed_kmh": 40,
+      "interval_s": 10,
+      "distance_m": 111.11111111111111,
+      "samples_per_hour": 360.0,
+      "geofence_window_s": 5.4,
+      "ideal_crossing_detection": 0.54,
+      "ideal_5s_dwell_detection": 0.5,
+      "expected_delay_s": 5.0
+    },
+    {
+      "speed_kmh": 40,
+      "interval_s": 30,
+      "distance_m": 333.3333333333333,
+      "samples_per_hour": 120.0,
+      "geofence_window_s": 5.4,
+      "ideal_crossing_detection": 0.18000000000000002,
+      "ideal_5s_dwell_detection": 0.16666666666666666,
+      "expected_delay_s": 15.0
+    }
+  ]
+}

@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thử tải Bus GPS</title>
+<style>
+*{box-sizing:border-box}
+:root{font:16px/1.5 system-ui,sans-serif;color:#14352b;background:#ecf3ef}
+body{margin:0}
+main{max-width:990px;margin:auto;padding:clamp(18px,5vw,48px)}
+header{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+h1{margin:0;line-height:1.15;letter-spacing:-.045em;font-size:clamp(30px,5vw,48px)}
+p{margin:7px 0 0;color:#4a685c}
+#status{padding:6px 12px;background:#d6e9df;border-radius:18px;font-size:14px;font-weight:700;margin:0}
+#status[data-state=failed]{background:#fce4d5;color:#813915}
+.panel{background:#fff;border:1px solid #cedfd5;border-radius:15px;padding:18px;margin-top:18px}
+.progress-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+h2{font-size:17px;line-height:1.25;margin:0}
+#count{font-weight:750;font-size:clamp(22px,4vw,34px);font-variant-numeric:tabular-nums}
+progress{display:block;width:100%;height:12px;margin-top:14px;accent-color:#117454}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0}
+.stats div{border-radius:8px;background:#edf5ef;padding:12px}
+dt{font-size:13px;color:#466458}
+dd{margin:5px 0 0;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.pipeline{font-size:14px}
+.regions{width:100%;border-collapse:collapse;margin-top:8px;font-variant-numeric:tabular-nums}
+.regions th,.regions td{padding:8px 6px;border-bottom:1px solid #cedfd5;text-align:right}
+.regions th:first-child,.regions td:first-child{text-align:left}
+.regions tr:last-child td{border-bottom:0}
+.controls{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin:14px 0}
+.controls label{display:grid;gap:4px;font-size:14px}
+.controls label[hidden]{display:none}
+.street-name span{position:absolute;left:0;top:0;width:max-content;white-space:nowrap;transform:translate(-50%,-50%);color:#44514b;font:600 11px system-ui,sans-serif;text-shadow:0 1px 2px #fff,0 -1px 2px #fff,1px 0 2px #fff,-1px 0 2px #fff}
+.controls select{font:inherit;padding:6px 10px;color:inherit;background:white;border:1px solid #98b2a7;border-radius:6px}
+#swap-direction{min-width:40px;min-height:36px;font-size:23px;line-height:1;color:#123c31;background:white;border:1px solid #98b2a7;border-radius:6px;cursor:pointer}
+#direction-label{align-self:center;font-weight:700}
+#track-map{width:100%;height:clamp(300px,48vh,490px);border-radius:8px;background:#e7eee9}
+.trace-key{display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+.raw{color:#925020}.filtered{color:#06634b}
+@media(max-width:480px){.regions{font-size:13px}.regions th,.regions td{padding:6px 3px}}
+</style>
+<main>
+<header>
+  <div><h1 id="title">Thử tải Bus GPS</h1><p id="scenario">Đang lấy cấu hình thử tải</p></div>
+  <div><p>Giờ thực tế Việt Nam: <strong id="real-clock">—</strong></p><p>Khung giờ hiện tại: <strong id="real-slot">—</strong></p><p id="status" role="status">Kết nối</p><p><a href="/history">Lịch sử GPS</a></p></div>
+</header>
+<section class="panel" id="simulation" hidden>
+  <h2>Sơ đồ hành trình GPS trực tiếp</h2>
+  <div class="controls">
+    <label id="city-control">Thành phố<select id="sim-city"></select></label>
+    <label id="route-control">Tuyến<select id="sim-route"></select></label>
+    <button id="swap-direction" type="button" title="Đổi chiều hiển thị" aria-label="Đổi chiều hiển thị">⇄</button>
+    <span id="direction-label" aria-live="polite">Chuyến đi</span>
+  </div>
+  <div id="track-map" aria-label="Bản đồ hành trình chuyến đang xem"></div>
+  <p id="sim-path"></p>
+  <p id="sim-route-note"></p>
+  <details id="sim-stops">
+    <summary id="sim-stops-label">Trạm dừng theo chiều</summary>
+    <p id="sim-service" hidden></p>
+    <p><a id="sim-source" hidden target="_blank" rel="noopener">Lộ trình công bố</a></p>
+    <ol id="sim-stop-list"></ol>
+  </details>
+  <p id="route-switch-status" role="status" hidden></p>
+  <p id="tile-status" hidden>Chưa tải được nền OpenStreetMap. Lộ trình và GPS vẫn hiển thị.</p>
+  <p class="trace-key"><span>Xanh dương · Xe mô phỏng trên tuyến</span><span class="raw">Cam · GPS thô</span><span class="filtered">Xanh lá · Kalman</span></p>
+  <p id="sim-fix" role="status">Đang chờ mẫu đầu tiên</p>
+  <p id="sim-coordinates"></p>
+</section>
+<section class="panel">
+  <div class="progress-top"><h2>Mẫu đã ghi vào SQLite</h2><span id="count">—</span></div>
+  <progress id="progress" value="0" max="1" aria-label="Tỷ lệ mẫu đã ghi"></progress>
+  <p id="verify"></p>
+</section>
+<section class="panel" id="geography" hidden>
+  <h2>Đối soát theo thành phố</h2>
+  <table class="regions">
+    <thead><tr><th scope="col">Thành phố</th><th scope="col">Tuyến</th><th scope="col">Xe</th><th scope="col">Mẫu dự kiến</th><th scope="col">Đã đối soát</th></tr></thead>
+    <tbody id="cities"></tbody>
+  </table>
+  <p id="projection"></p>
+</section>
+<section class="panel" aria-label="Chỉ số thu nhận GPS">
+  <dl class="stats">
+    <div><dt>Thông lượng trung bình</dt><dd id="rate">—</dd></div>
+    <div><dt>Thời gian xử lý</dt><dd id="elapsed">—</dd></div>
+    <div><dt>Số lô HTTP đã ghi</dt><dd id="batches">—</dd></div>
+    <div><dt>Độ trễ ACK p95 mỗi lô</dt><dd id="p95">—</dd></div>
+    <div><dt>Đỉnh yêu cầu đang xử lý</dt><dd id="concurrent">—</dd></div>
+    <div><dt>Lỗi nhận hoặc ghi</dt><dd id="errors">—</dd></div>
+    <div><dt>Dung lượng SQLite</dt><dd id="database">—</dd></div>
+    <div><dt>Dữ liệu JSON đã nhận</dt><dd id="payload">—</dd></div>
+  </dl>
+  <p class="pipeline" id="pipeline">Nguồn giả lập → HTTP theo lô → SQLite cục bộ</p>
+</section>
+</main>
+<script>
+const el = id => document.getElementById(id);
+const realFmt = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Ho_Chi_Minh',hourCycle:'h23',hour:'2-digit',minute:'2-digit',second:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'});
+function realClock(){const now=new Date();el('real-clock').textContent=realFmt.format(now);const h=Number(realFmt.formatToParts(now).find(p=>p.type==='hour').value);el('real-slot').textContent=String(h).padStart(2,'0')+':00 – '+String((h+1)%24).padStart(2,'0')+':00';}
+realClock();setInterval(realClock,1000);
+const integer = new Intl.NumberFormat('vi-VN');
+const decimal = new Intl.NumberFormat('vi-VN', {maximumFractionDigits: 1});
+const size = new Intl.NumberFormat('vi-VN', {maximumFractionDigits: 2});
+const statuses = {waiting:'Sắp chạy',running:'Đang nhận',done:'Đã hoàn tất',failed:'Thử tải lỗi',cancelled:'Đang đổi tuyến'};
+function formatBytes(bytes) {
+  if (bytes >= 2 ** 30) return `${size.format(bytes / 2 ** 30)} GiB`;
+  if (bytes >= 2 ** 20) return `${size.format(bytes / 2 ** 20)} MiB`;
+  return `${size.format(bytes / 2 ** 10)} KiB`;
+}
+
+function showCities(m) {
+  el('geography').hidden = false;
+  const rows = m.cities.map(city => {
+    const row = document.createElement('tr');
+    const values = [
+      city.city, integer.format(city.verified_routes ?? city.routes),
+      integer.format(city.verified_vehicles ?? city.vehicles), integer.format(city.expected),
+      city.verified === null ? '—' : integer.format(city.verified),
+    ];
+    for (const value of values) row.insertCell().textContent = value;
+    return row;
+  });
+  el('cities').replaceChildren(...rows);
+  const monthlySamples = m.daily_samples * 30;
+  const volume = m.state === 'done'
+    ? ` · khoảng ${formatBytes(m.db_bytes / m.verified * monthlySamples)} SQLite/30 ngày theo dung lượng trung bình mỗi mẫu`
+    : '';
+  el('projection').textContent = `Ước tính với ${m.operating_hours} giờ hoạt động/ngày: ${integer.format(m.daily_samples)} mẫu/ngày · ${integer.format(monthlySamples)} mẫu/30 ngày${volume}.`;
+}
+let timer;
+let simulationStarted = false;
+async function update() {
+  try {
+    const response = await fetch('/metrics');
+    if (!response.ok) throw new Error();
+    const m = await response.json();
+    if (m.live && !simulationStarted) {
+      simulationStarted = true;
+      el('title').textContent = 'Mô phỏng thu thập GPS';
+      document.title = 'Mô phỏng thu thập GPS';
+      el('pipeline').textContent = 'Xe mô phỏng → HTTP theo lô → Kalman theo xe → SQLite cục bộ';
+      const css = document.createElement('link');
+      css.rel = 'stylesheet';
+      css.href = '/vendor/leaflet.css';
+      document.head.append(css);
+      const leaflet = document.createElement('script');
+      leaflet.src = '/vendor/leaflet.js';
+      leaflet.onload = () => {
+        const script = document.createElement('script');
+        script.src = '/simulation.js';
+        document.body.append(script);
+      };
+      document.body.append(leaflet);
+    }
+    el('scenario').textContent = m.scenario
+      ? `${m.scenario_label} · ${decimal.format(m.simulated_minutes)} phút mô phỏng · GPS mỗi ${m.interval_s} giây${m.live ? ` · ${decimal.format(m.step_seconds)} giây thực/đợt` : ''}`
+      : `${integer.format(m.vehicles)} xe giả lập × ${integer.format(m.rounds)} mẫu/xe · ${m.workers} luồng gửi`;
+    if (m.scenario) showCities(m);
+    const status = el('status');
+    status.textContent = statuses[m.state];
+    status.dataset.state = m.state;
+    el('count').textContent = `${integer.format(m.samples)} / ${integer.format(m.expected)}`;
+    const bar = el('progress');
+    bar.max = m.expected;
+    bar.value = m.samples;
+    el('verify').textContent = m.verified === null ? '' : `Đọc lại SQLite: ${integer.format(m.verified)} mẫu.`;
+    el('rate').textContent = `${integer.format(Math.round(m.rate))} mẫu/s`;
+    el('elapsed').textContent = `${decimal.format(m.elapsed_s)} s`;
+    el('batches').textContent = integer.format(m.batches);
+    el('p95').textContent = m.p95_ms === null ? '—' : `${decimal.format(m.p95_ms)} ms`;
+    el('concurrent').textContent = integer.format(m.peak_active);
+    el('errors').textContent = integer.format(m.error_count);
+    el('database').textContent = m.db_bytes == null ? '—' : formatBytes(m.db_bytes);
+    el('payload').textContent = formatBytes(m.bytes);
+    if (!m.selectable_routes?.length && (m.state === 'done' || m.state === 'failed')) return;
+  } catch {
+    el('status').textContent = 'Mất kết nối';
+  }
+  timer = setTimeout(update, 350);
+}
+window.addEventListener('pagehide', () => clearTimeout(timer));
+update();
+</script>
+</html>

@@ -1,0 +1,9 @@
+Dashboard thử tải http://127.0.0.1:36771
+TP.HCM và Hà Nội (snapshot 11/12/2026)
+4,671 xe × 12 mẫu/xe, tối đa 12 luồng gửi.
+SQLite đối soát: 56,052 mẫu / 4,671 xe
+  TP.HCM: 29,184 mẫu, 2,432 xe, 180 tuyến
+  Hà Nội: 26,868 mẫu, 2,239 xe, 165 tuyến
+Mô hình 16 giờ/ngày: 134,524,800 mẫu/ngày | SQLite 16.17 MiB
+2.45s | 22,872 mẫu/s | p95 ACK 163.2 ms | 60 lô | đỉnh 5 yêu cầu đang xử lý
+Đã lưu SQLite và kết quả trong /tmp/bus_v3_station_4671

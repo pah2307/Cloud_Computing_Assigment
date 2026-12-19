@@ -1,0 +1,31 @@
+test_conflict_does_not_overwrite (test_cloud_sync.SyncTests.test_conflict_does_not_overwrite) ... ok
+test_destination_binding (test_cloud_sync.SyncTests.test_destination_binding) ... ok
+test_network_failure_restart_and_lost_ack (test_cloud_sync.SyncTests.test_network_failure_restart_and_lost_ack) ... [22:09:29 17/12/26] SYNC OK: +2 mẫu | tổng 2 | live/2023-11-14/0123456789abcdef0123456789abcdef/gps_000000000001_000000000002.jsonl.gz
+[22:09:29 17/12/26] SYNC OK: +1 mẫu | tổng 3 | live/2023-11-14/0123456789abcdef0123456789abcdef/gps_000000000003_000000000003.jsonl.gz
+ok
+test_uncommitted_and_duplicate_rollback (test_cloud_sync.SyncTests.test_uncommitted_and_duplicate_rollback) ... [22:09:29 17/12/26] SYNC OK: +1 mẫu | tổng 1 | live/2023-11-14/0123456789abcdef0123456789abcdef/gps_000000000001_000000000001.jsonl.gz
+ok
+test_compute_recovery_and_duplicate (test_research_cloud.ResearchTests.test_compute_recovery_and_duplicate) ... [22:09:29 17/12/26] CPU/compute 2 mẫu, 0.001s, process=1; pending đã commit
+[22:09:29 17/12/26] COMPUTE OK: 2 rows | duplicates 0 | processed/cv/live/2026-12-17/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/gps_000000000001_000000000002.jsonl.gz
+[22:09:29 17/12/26] CPU/compute 3 mẫu, 0.001s, process=1; pending đã commit
+[22:09:29 17/12/26] COMPUTE OK: 2 rows | duplicates 1 | processed/cv/live/2026-12-17/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/gps_000000000003_000000000005.jsonl.gz
+[22:09:29 17/12/26] CPU/compute 2 mẫu, 0.000s, process=1; pending đã commit
+[22:09:29 17/12/26] COMPUTE OK: 2 rows | duplicates 0 | processed/ca/live/2026-12-17/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/gps_000000000001_000000000002.jsonl.gz
+[22:09:29 17/12/26] CPU/compute 3 mẫu, 0.000s, process=1; pending đã commit
+[22:09:29 17/12/26] COMPUTE OK: 2 rows | duplicates 1 | processed/ca/live/2026-12-17/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/gps_000000000003_000000000005.jsonl.gz
+[22:09:29 17/12/26] CPU/compute 2 mẫu, 0.003s, process=1; pending đã commit
+[22:09:29 17/12/26] COMPUTE OK: 2 rows | duplicates 0 | processed/ekf/live/2026-12-17/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/gps_000000000001_000000000002.jsonl.gz
+[22:09:29 17/12/26] CPU/compute 3 mẫu, 0.001s, process=1; pending đã commit
+[22:09:29 17/12/26] COMPUTE OK: 2 rows | duplicates 1 | processed/ekf/live/2026-12-17/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/gps_000000000003_000000000005.jsonl.gz
+ok
+test_dynamic_stop_accel (test_research_cloud.ResearchTests.test_dynamic_stop_accel) ... ok
+test_gap (test_research_cloud.ResearchTests.test_gap) ... ok
+test_models_missing_and_finite (test_research_cloud.ResearchTests.test_models_missing_and_finite) ... ok
+test_schedule_and_hourly_gps (test_service_day.DayTests.test_schedule_and_hourly_gps) ... Đã tạo 30,858 chuyến dự kiến, 2,432 xe, 21 DB theo giờ.
+[22:09:30 17/12/26] SYNC OK: +1,715 mẫu | tổng 1,715 | service-day/2026-12-17/0800/d63a16a9d87a5284a47713c5ffa9a24c/gps_000000000001_000000001715.jsonl.gz
+ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 1.302s
+
+OK

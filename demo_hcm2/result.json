@@ -1,0 +1,38 @@
+{
+  "state": "done",
+  "samples": 875520,
+  "batches": 1080,
+  "duplicates": 0,
+  "bytes": 35973061,
+  "active": 0,
+  "peak_active": 3,
+  "error_count": 0,
+  "elapsed_s": 87.85126300000047,
+  "rate": 9965.935264926075,
+  "expected": 875520,
+  "verified": 875520,
+  "vehicles": 2432,
+  "rounds": 360,
+  "workers": 12,
+  "p95_ms": 332.44180000110646,
+  "live": true,
+  "step_seconds": 0.0,
+  "scenario": "hcm-all",
+  "scenario_label": "Toàn mạng xe buýt TP.HCM",
+  "interval_s": 10,
+  "simulated_minutes": 60.0,
+  "operating_hours": 16,
+  "daily_samples": 14008320,
+  "cities": [
+    {
+      "city": "TP.HCM",
+      "vehicles": 2432,
+      "routes": 180,
+      "expected": 875520,
+      "verified": 875520,
+      "verified_vehicles": 2432,
+      "verified_routes": 180
+    }
+  ],
+  "db_bytes": 55185408
+}
